@@ -1,0 +1,3 @@
+## 2025-05-15 - Synchronizing Custom Cursors with Keyboard Focus
+**Learning:** In interfaces using `cursor: none` to implement custom cursor logic, keyboard navigation becomes invisible because the native cursor is hidden and the custom element typically only follows mouse events. To maintain accessibility, the custom cursor must be synchronized with `focusin` events to track the active element.
+**Action:** When implementing custom cursors, always add a `focusin` listener that moves the cursor element to the center of the `getBoundingClientRect()` of the focused element, and use `focus-visible` Tailwind classes to provide a secondary standard focus indicator.
