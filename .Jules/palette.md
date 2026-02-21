@@ -1,0 +1,3 @@
+## 2025-05-15 - Accessible Custom Cursors
+**Learning:** In highly stylized interfaces using `cursor: none`, keyboard navigation is often overlooked. A custom cursor must not only follow the mouse but also "snap" to focused elements to provide visual continuity for keyboard users. Additionally, using non-semantic elements (like `<span>`) for interactive calls-to-action breaks the tab order and screen reader expectations.
+**Action:** 1) Sync custom cursor position with `focusin` using `getBoundingClientRect()`. 2) Ensure all interactive elements use semantic `<a>` or `<button>` tags with `w-fit` to keep focus rings tight. 3) Hide the custom cursor with `aria-hidden="true"` to prevent screen reader interference.
