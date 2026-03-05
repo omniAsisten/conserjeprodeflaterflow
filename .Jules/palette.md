@@ -1,0 +1,3 @@
+## 2025-05-15 - Synchronized Keyboard Focus and Custom Cursors
+**Learning:** When using a custom cursor (`cursor: none`), keyboard focus indicators should be supplemented by moving the visual cursor to the focused element's position. This maintains visual continuity and ensures that the custom cursor doesn't "get lost" for users who switch between mouse and keyboard.
+**Action:** Always pair `focusin` listeners with mouse movement logic to update the custom cursor's position (using `getBoundingClientRect`) when an interactive element receives focus. Ensure event bubbling is handled to prevent the cursor from incorrectly centering on large container elements.
