@@ -1,0 +1,3 @@
+## 2026-03-11 - Custom Cursor Keyboard Tracking & Skip Link Verification
+**Learning:** When implementing custom cursors that track keyboard focus (focusin), it's critical to verify the target element's dimensions with `getBoundingClientRect()` before moving the cursor. Additionally, Playwright's `is_visible()` can return true for `sr-only` elements that are clipped but technically in the DOM, so bounding box checks (`width > 1`) are more reliable for verifying "hidden until focus" behavior.
+**Action:** Use `rect.width > 0 && rect.height > 0` checks in JS focus listeners and verify skip link visibility in Playwright by comparing bounding boxes before and after focus.
