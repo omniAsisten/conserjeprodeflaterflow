@@ -1,0 +1,3 @@
+## 2025-05-15 - [Inclusive Custom Cursors & Reliable Multi-Edits]
+**Learning:** When using custom cursors (e.g., `cursor: none`), it is critical to synchronize the visual cursor position with keyboard focus using `focusin` and `focusout` listeners. This ensures the "delightful" interaction is inclusive of users navigating via keyboard. Additionally, when modifying single-file applications, line-number-dependent tools like `sed` can become unreliable if previous steps insert or delete lines.
+**Action:** Use `replace_with_git_merge_diff` for targeted search-and-replace to maintain accuracy across multiple modifications. Always pair custom cursor mouse logic with focus tracking listeners.
