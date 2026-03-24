@@ -1,0 +1,3 @@
+## 2025-05-15 - Accessible Custom Cursors
+**Learning:** Custom cursors implemented via `cursor: none` and mouse followers often break accessibility for keyboard users by remaining at the last mouse position or at (0,0), providing no visual feedback during Tab navigation. This creates a "invisible focus" problem even if focus rings are present.
+**Action:** When implementing custom cursors, always sync the cursor's position with keyboard focus using `focusin` events. Use `getBoundingClientRect()` to calculate the center of the focused element and update the cursor's transform accordingly. This ensures visual parity between mouse and keyboard interaction models.
