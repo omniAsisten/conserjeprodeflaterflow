@@ -53,7 +53,7 @@
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
-    <div id="cursor"></div>
+    <div id="cursor" aria-hidden="true"></div>
     <div id="app" class="relative overflow-hidden">
         <!-- Background Glow -->
         <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-neon-blue/20 rounded-full blur-[120px] pointer-events-none"></div>
@@ -62,13 +62,13 @@
         <!-- Hero Section -->
         <header class="relative pt-20 pb-16 px-6 text-center">
             <nav class="fixed top-6 left-1/2 -translate-x-1/2 glass px-6 py-3 rounded-full flex items-center gap-8 z-50">
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Inicio</a>
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Proyectos</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:ring-offset-4 focus-visible:ring-offset-dark-bg focus-visible:outline-none rounded-full">Inicio</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:ring-offset-4 focus-visible:ring-offset-dark-bg focus-visible:outline-none rounded-full">Proyectos</a>
                 <div class="w-8 h-8 bg-neon-blue rounded-full flex items-center justify-center shadow-glow">
                     <i data-lucide="zap" class="w-4 h-4 text-dark-bg fill-current"></i>
                 </div>
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Sobre mí</a>
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Contacto</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:ring-offset-4 focus-visible:ring-offset-dark-bg focus-visible:outline-none rounded-full">Sobre mí</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:ring-offset-4 focus-visible:ring-offset-dark-bg focus-visible:outline-none rounded-full">Contacto</a>
             </nav>
 
             <h1 class="text-6xl md:text-8xl font-bold mb-6 tracking-tight">
@@ -143,54 +143,33 @@
 
         // Custom Cursor Interaction (Trend #4: Flash-era nostalgia / Cursor interactions)
         const cursor = document.getElementById('cursor');
-        let mouseX = 0;
-        let mouseY = 0;
-        let cursorScale = 1;
-        let isMouseDown = false;
-        let isHovering = false;
+        let mouseX = 0, mouseY = 0, curX = 0, curY = 0, curScale = 1, targetScale = 1;
+        let isKeyboard = false, lastEl = null;
 
-        // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
+        const update = () => {
+            if (isKeyboard && lastEl) {
+                const r = lastEl.getBoundingClientRect();
+                mouseX = r.left + r.width / 2; mouseY = r.top + r.height / 2;
+            }
+            curX += (mouseX - curX) * 0.15; curY += (mouseY - curY) * 0.15;
+            curScale += (targetScale - curScale) * 0.15;
+            cursor.style.transform = `translate(${curX - 10}px, ${curY - 10}px) scale(${curScale})`;
+            requestAnimationFrame(update);
+        };
+        update();
 
-        function updateCursor() {
-            let scale = cursorScale;
-            if (isMouseDown) scale *= 0.8;
-            if (isHovering) scale *= 2.5;
-
-            cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
-            requestAnimationFrame(updateCursor);
-        }
-        updateCursor();
-
-        document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
+        const setStyle = (s, b, bg) => { targetScale = s; cursor.style.border = b; cursor.style.background = bg; };
+        document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; isKeyboard = false; });
+        document.addEventListener('mouseover', (e) => e.target.closest('a, button, .glass') && setStyle(2.5, '1px solid rgba(0,243,255,0.2)', 'transparent'));
+        document.addEventListener('mouseout', (e) => e.target.closest('a, button, .glass') && setStyle(1, 'none', 'rgba(0,243,255,0.5)'));
+        document.addEventListener('focusin', (e) => {
+            const el = e.target.closest('a, button');
+            if (el) { isKeyboard = true; lastEl = el; setStyle(2.5, '1px solid rgba(0,243,255,0.2)', 'transparent'); }
         });
-
-        document.addEventListener('mousedown', () => {
-            isMouseDown = true;
-            cursor.style.background = 'rgba(188, 19, 254, 0.8)';
-        });
-
-        document.addEventListener('mouseup', () => {
-            isMouseDown = false;
-            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-        });
-
-        // Add hover effect for links and buttons
-        const hoverables = document.querySelectorAll('a, button, .glass');
-        hoverables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                isHovering = true;
-                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
-                cursor.style.background = 'transparent';
-            });
-            el.addEventListener('mouseleave', () => {
-                isHovering = false;
-                cursor.style.border = 'none';
-                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-            });
-        });
+        document.addEventListener('focusout', () => { lastEl = null; setStyle(1, 'none', 'rgba(0,243,255,0.5)'); });
+        document.addEventListener('mousedown', () => setStyle(0.8, 'none', 'rgba(188,19,254,0.8)'));
+        document.addEventListener('mouseup', () => setStyle(targetScale, 'none', 'rgba(0,243,255,0.5)'));
     </script>
 </body>
 </html>
