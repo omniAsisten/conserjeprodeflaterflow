@@ -1,0 +1,3 @@
+## 2025-05-15 - Magnetic Custom Cursor for Keyboard Focus
+**Learning:** When implementing a custom cursor (`cursor: none`), keyboard users lose the visual pointer that mouse users have. Syncing the custom cursor's position to the `getBoundingClientRect()` of the `document.activeElement` during `focusin` events creates a "magnetic" focus effect that maintains visual continuity across both input methods.
+**Action:** Always pair `mousemove` tracking with `focusin` listeners to snap the custom cursor to interactive elements, and use an `isKeyboard` flag to toggle between pointer-tracking and element-snapping behavior.
