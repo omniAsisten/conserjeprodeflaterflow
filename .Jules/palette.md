@@ -1,0 +1,3 @@
+## 2025-05-15 - Improving Accessibility in Custom Cursor-driven High-end Interfaces
+**Learning:** Custom cursors (`cursor: none`) can completely break accessibility for keyboard users if they do not track focus state. Using `mix-blend-mode: difference` is a great visual touch, but it requires manual coordination with focus events to ensure users who navigate with Tab have a clear visual pointer. Additionally, wrapping icons in `<a>` tags with `role="img"` is counter-productive; use `aria-label` on the anchor itself instead.
+**Action:** Always implement a `focusin` listener to move custom cursors to the active element's center with smooth interpolation, and ensure semantic link roles are not overridden by decorative ARIA roles.
