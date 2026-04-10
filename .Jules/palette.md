@@ -1,0 +1,3 @@
+## 2025-05-15 - Accessible Custom Cursors
+**Learning:** In applications using a custom cursor (`cursor: none`), visual focus indicators for keyboard navigation are not just a preference but a necessity, as the custom pointer often provides no visual feedback for keyboard-driven interactions. A 'Skip to content' link is also critical to bypass decorative header elements that might be enhanced by the custom cursor.
+**Action:** When implementing a custom cursor, always pair it with `focus-visible:ring` styles on all interactive elements and ensure a 'Skip to content' link is the first element in the DOM.
