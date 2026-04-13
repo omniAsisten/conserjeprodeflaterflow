@@ -1,0 +1,3 @@
+## 2026-04-13 - Custom Cursor Input Mode Synchronization
+**Learning:** When implementing a custom cursor that tracks both mouse and keyboard focus, visual state lockups can occur if the 'hovering' state isn't explicitly reset when transitioning between input methods. Specifically, a cursor scaled up for keyboard focus can stay enlarged during subsequent mouse movement if the focus hasn't been lost yet.
+**Action:** Reset both input mode flags (e.g., `isKeyboard = false`) and visual state flags (e.g., `isHovering = false`) inside the `mousemove` listener to ensure a clean transition back to pointer tracking.
