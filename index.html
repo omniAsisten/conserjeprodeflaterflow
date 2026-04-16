@@ -41,8 +41,12 @@
             position: fixed;
             pointer-events: none;
             z-index: 9999;
-            transition: transform 0.1s ease-out, background 0.3s ease;
+            transition: background 0.3s ease;
             mix-blend-mode: difference;
+        }
+        :focus-visible {
+            outline: none !important;
+            box-shadow: 0 0 0 2px #0a0a0c, 0 0 0 4px #00f3ff;
         }
         .glass {
             background: rgba(255, 255, 255, 0.03);
@@ -141,30 +145,43 @@
         // Inicializar iconos de Lucide
         lucide.createIcons();
 
-        // Custom Cursor Interaction (Trend #4: Flash-era nostalgia / Cursor interactions)
+        // Custom Cursor Interaction
         const cursor = document.getElementById('cursor');
-        let mouseX = 0;
-        let mouseY = 0;
-        let cursorScale = 1;
-        let isMouseDown = false;
+        let currentX = 0;
+        let currentY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        let currentScale = 1;
+        let targetScale = 1;
+        let isKeyboard = false;
         let isHovering = false;
+        let isMouseDown = false;
 
-        // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
 
         function updateCursor() {
-            let scale = cursorScale;
-            if (isMouseDown) scale *= 0.8;
-            if (isHovering) scale *= 2.5;
+            const ease = 0.15;
 
-            cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
+            // Smooth position
+            currentX += (targetX - currentX) * ease;
+            currentY += (targetY - currentY) * ease;
+
+            // Smooth scale
+            let desiredScale = targetScale;
+            if (isMouseDown) desiredScale *= 0.8;
+            if (isHovering || isKeyboard) desiredScale *= 2.5;
+            currentScale += (desiredScale - currentScale) * ease;
+
+            cursor.style.transform = `translate(${currentX - 10}px, ${currentY - 10}px) scale(${currentScale})`;
+
             requestAnimationFrame(updateCursor);
         }
         updateCursor();
 
         document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
+            isKeyboard = false;
+            targetX = e.clientX;
+            targetY = e.clientY;
         });
 
         document.addEventListener('mousedown', () => {
@@ -177,19 +194,45 @@
             cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
-        // Add hover effect for links and buttons
-        const hoverables = document.querySelectorAll('a, button, .glass');
-        hoverables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
+        document.addEventListener('focusin', (e) => {
+            const interactive = e.target.closest('a, button, [tabindex="0"]');
+            if (interactive) {
+                isKeyboard = true;
                 isHovering = true;
                 cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
                 cursor.style.background = 'transparent';
-            });
-            el.addEventListener('mouseleave', () => {
+
+                const rect = interactive.getBoundingClientRect();
+                targetX = rect.left + rect.width / 2;
+                targetY = rect.top + rect.height / 2;
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            isHovering = false;
+            cursor.style.border = 'none';
+            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+        });
+
+        // Use event delegation for hover effects
+        document.addEventListener('mouseover', (e) => {
+            if (isKeyboard) return;
+            const target = e.target.closest('a, button, .glass');
+            if (target) {
+                isHovering = true;
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            }
+        });
+
+        document.addEventListener('mouseout', (e) => {
+            if (isKeyboard) return;
+            const target = e.target.closest('a, button, .glass');
+            if (target) {
                 isHovering = false;
                 cursor.style.border = 'none';
                 cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-            });
+            }
         });
     </script>
 </body>
