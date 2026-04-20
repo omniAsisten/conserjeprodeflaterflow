@@ -1,0 +1,3 @@
+## 2025-05-14 - [Custom Cursor & Keyboard Unified Navigation]
+**Learning:** When using `cursor: none` to implement a custom pointer, keyboard users lose the visual "anchor" of the system cursor. Relying solely on default browser focus rings is often insufficient for high-design immersive interfaces.
+**Action:** Always implement a "keyboard-aware" custom cursor that snaps to the center of focused elements via `focusin` events. Pair this with high-contrast `:focus-visible` styles that use `box-shadow` instead of `outline` for better design integration and visibility against dark/complex backgrounds.
