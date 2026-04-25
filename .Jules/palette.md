@@ -1,0 +1,3 @@
+## 2025-05-15 - [Accessible Custom Cursors]
+**Learning:** Custom cursor implementations that rely solely on mouse events (`mousemove`) leave keyboard users without visual feedback, especially when `cursor: none` is applied to the body. Additionally, adding keyboard focus support to a custom cursor must be done carefully to avoid regressing mouse hover states; global `mousemove` listeners should only reset states if they were triggered by a keyboard interaction.
+**Action:** Always implement `focusin` and `focusout` listeners to snap custom cursors to interactive elements. Use a dedicated `isKeyboard` flag to manage state transitions and ensure global focus-visible styles are provided as a fallback.
