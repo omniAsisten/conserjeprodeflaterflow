@@ -33,6 +33,11 @@
             background-color: #0a0a0c;
             color: #ffffff;
         }
+        *:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px #0a0a0c, 0 0 0 4px #00f3ff;
+            border-radius: 4px;
+        }
         #cursor {
             width: 20px;
             height: 20px;
@@ -41,8 +46,9 @@
             position: fixed;
             pointer-events: none;
             z-index: 9999;
-            transition: transform 0.1s ease-out, background 0.3s ease;
+            transition: background 0.3s ease;
             mix-blend-mode: difference;
+            will-change: transform;
         }
         .glass {
             background: rgba(255, 255, 255, 0.03);
@@ -53,6 +59,9 @@
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
+    <a href="#content" class="fixed top-4 left-4 z-[100] sr-only focus:not-sr-only bg-neon-blue text-dark-bg px-4 py-2 rounded-lg font-bold shadow-glow transition-transform focus:translate-y-0">
+        Saltar al contenido
+    </a>
     <div id="cursor"></div>
     <div id="app" class="relative overflow-hidden">
         <!-- Background Glow -->
@@ -89,7 +98,7 @@
             </div>
         </header>
 
-        <main id="content" class="max-w-7xl mx-auto px-6 pb-24">
+        <main id="content" class="max-w-7xl mx-auto px-6 pb-24 outline-none" tabindex="-1">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <!-- Main Featured Card -->
                 <div class="md:col-span-2 md:row-span-2 glass p-8 rounded-[2rem] shadow-window flex flex-col justify-between group hover:border-neon-blue/30 transition-all duration-500">
@@ -143,28 +152,54 @@
 
         // Custom Cursor Interaction (Trend #4: Flash-era nostalgia / Cursor interactions)
         const cursor = document.getElementById('cursor');
-        let mouseX = 0;
-        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
         let cursorScale = 1;
         let isMouseDown = false;
         let isHovering = false;
+        let isKeyboard = false;
 
         // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
 
         function updateCursor() {
+            // Smooth easing
+            const easing = 0.15;
+            currentX += (targetX - currentX) * easing;
+            currentY += (targetY - currentY) * easing;
+
             let scale = cursorScale;
             if (isMouseDown) scale *= 0.8;
             if (isHovering) scale *= 2.5;
+            if (isKeyboard) scale *= 1.5;
 
-            cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
+            cursor.style.transform = `translate(${currentX - 10}px, ${currentY - 10}px) scale(${scale})`;
             requestAnimationFrame(updateCursor);
         }
         updateCursor();
 
+        function handleEnter() {
+            isHovering = true;
+            cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+            cursor.style.background = 'transparent';
+        }
+
+        function handleLeave() {
+            isHovering = false;
+            isKeyboard = false;
+            cursor.style.border = 'none';
+            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+        }
+
         document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
+            if (isKeyboard) {
+                isKeyboard = false;
+                isHovering = false;
+            }
+            targetX = e.clientX;
+            targetY = e.clientY;
         });
 
         document.addEventListener('mousedown', () => {
@@ -177,19 +212,26 @@
             cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
+        document.addEventListener('focusin', (e) => {
+            const focusable = e.target.closest('a, button, [tabindex="0"]');
+            if (focusable) {
+                isKeyboard = true;
+                const rect = focusable.getBoundingClientRect();
+                targetX = rect.left + rect.width / 2;
+                targetY = rect.top + rect.height / 2;
+                handleEnter();
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            handleLeave();
+        });
+
         // Add hover effect for links and buttons
         const hoverables = document.querySelectorAll('a, button, .glass');
         hoverables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                isHovering = true;
-                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
-                cursor.style.background = 'transparent';
-            });
-            el.addEventListener('mouseleave', () => {
-                isHovering = false;
-                cursor.style.border = 'none';
-                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-            });
+            el.addEventListener('mouseenter', handleEnter);
+            el.addEventListener('mouseleave', handleLeave);
         });
     </script>
 </body>
