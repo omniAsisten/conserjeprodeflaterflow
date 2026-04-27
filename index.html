@@ -50,9 +50,23 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        :focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px #0a0a0c, 0 0 0 4px #00f3ff;
+            border-radius: 4px;
+        }
+        .rounded-full:focus-visible {
+            border-radius: 9999px;
+        }
+        .rounded-xl:focus-visible {
+            border-radius: 0.75rem;
+        }
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
+    <a href="#content" class="fixed top-4 left-4 z-[100] sr-only focus:not-sr-only bg-neon-blue text-dark-bg px-4 py-2 rounded-lg font-bold transition-transform">
+        Saltar al contenido
+    </a>
     <div id="cursor"></div>
     <div id="app" class="relative overflow-hidden">
         <!-- Background Glow -->
@@ -64,8 +78,8 @@
             <nav class="fixed top-6 left-1/2 -translate-x-1/2 glass px-6 py-3 rounded-full flex items-center gap-8 z-50">
                 <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Inicio</a>
                 <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Proyectos</a>
-                <div class="w-8 h-8 bg-neon-blue rounded-full flex items-center justify-center shadow-glow">
-                    <i data-lucide="zap" class="w-4 h-4 text-dark-bg fill-current"></i>
+                <div role="img" aria-label="Logotipo" class="w-8 h-8 bg-neon-blue rounded-full flex items-center justify-center shadow-glow">
+                    <i data-lucide="zap" aria-hidden="true" class="w-4 h-4 text-dark-bg fill-current"></i>
                 </div>
                 <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Sobre mí</a>
                 <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Contacto</a>
@@ -80,30 +94,30 @@
             <div class="flex flex-col md:flex-row items-center justify-center gap-4">
                 <button class="px-8 py-4 bg-neon-blue text-dark-bg font-bold rounded-xl shadow-glow hover:scale-105 transition-all active:scale-95 flex items-center gap-2">
                     Comenzar ahora
-                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    <i data-lucide="arrow-right" aria-hidden="true" class="w-5 h-5"></i>
                 </button>
                 <button class="px-8 py-4 glass text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center gap-2 border border-white/10">
                     Ver demo
-                    <i data-lucide="play" class="w-5 h-5"></i>
+                    <i data-lucide="play" aria-hidden="true" class="w-5 h-5"></i>
                 </button>
             </div>
         </header>
 
-        <main id="content" class="max-w-7xl mx-auto px-6 pb-24">
+        <main id="content" tabindex="-1" class="max-w-7xl mx-auto px-6 pb-24 outline-none">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <!-- Main Featured Card -->
                 <div class="md:col-span-2 md:row-span-2 glass p-8 rounded-[2rem] shadow-window flex flex-col justify-between group hover:border-neon-blue/30 transition-all duration-500">
                     <div>
                         <div class="w-12 h-12 bg-neon-blue/10 rounded-xl flex items-center justify-center mb-6 text-neon-blue">
-                            <i data-lucide="layout" class="w-6 h-6"></i>
+                            <i data-lucide="layout" aria-hidden="true" class="w-6 h-6"></i>
                         </div>
                         <h3 class="text-3xl font-bold mb-4">Experiencias Digitales</h3>
                         <p class="text-white/50 leading-relaxed">Creamos interfaces que no solo se ven bien, sino que se sienten naturales y fluidas.</p>
                     </div>
                     <div class="mt-8">
-                        <span class="text-sm font-semibold text-neon-blue flex items-center gap-2 cursor-pointer group-hover:gap-3 transition-all">
-                            Explorar soluciones <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </span>
+                        <a href="#" class="text-sm font-semibold text-neon-blue flex items-center gap-2 group-hover:gap-3 transition-all">
+                            Explorar soluciones <i data-lucide="chevron-right" aria-hidden="true" class="w-4 h-4"></i>
+                        </a>
                     </div>
                 </div>
 
@@ -111,7 +125,7 @@
                 <div class="md:col-span-2 glass p-8 rounded-[2rem] shadow-window hover:border-neon-purple/30 transition-all duration-500">
                     <div class="flex items-start justify-between mb-6">
                         <div class="w-12 h-12 bg-neon-purple/10 rounded-xl flex items-center justify-center text-neon-purple">
-                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                            <i data-lucide="cpu" aria-hidden="true" class="w-6 h-6"></i>
                         </div>
                         <span class="px-3 py-1 bg-white/5 rounded-full text-xs font-medium border border-white/10 italic">Novedad 2025</span>
                     </div>
@@ -121,7 +135,7 @@
 
                 <div class="glass p-8 rounded-[2rem] shadow-window hover:border-white/20 transition-all duration-500">
                     <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                        <i data-lucide="mouse-pointer-2" class="w-5 h-5 text-white/70"></i>
+                        <i data-lucide="mouse-pointer-2" aria-hidden="true" class="w-5 h-5 text-white/70"></i>
                     </div>
                     <h4 class="font-bold mb-1">Microinteracciones</h4>
                     <p class="text-white/40 text-xs">Detalles que marcan la diferencia.</p>
@@ -129,7 +143,7 @@
 
                 <div class="glass p-8 rounded-[2rem] shadow-window hover:border-white/20 transition-all duration-500">
                     <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
-                        <i data-lucide="zap" class="w-5 h-5 text-neon-blue"></i>
+                        <i data-lucide="zap" aria-hidden="true" class="w-5 h-5 text-neon-blue"></i>
                     </div>
                     <h4 class="font-bold mb-1">Rendimiento</h4>
                     <p class="text-white/40 text-xs">Cargas ultrarrápidas.</p>
@@ -148,6 +162,7 @@
         let cursorScale = 1;
         let isMouseDown = false;
         let isHovering = false;
+        let isKeyboard = false;
 
         // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
@@ -156,6 +171,7 @@
             let scale = cursorScale;
             if (isMouseDown) scale *= 0.8;
             if (isHovering) scale *= 2.5;
+            if (isKeyboard) scale *= 1.5;
 
             cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
             requestAnimationFrame(updateCursor);
@@ -163,6 +179,12 @@
         updateCursor();
 
         document.addEventListener('mousemove', (e) => {
+            if (isKeyboard) {
+                isKeyboard = false;
+                isHovering = false;
+                cursor.style.border = 'none';
+                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+            }
             mouseX = e.clientX;
             mouseY = e.clientY;
         });
@@ -177,18 +199,42 @@
             cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
+        // Keyboard focus tracking
+        document.addEventListener('focusin', (e) => {
+            const target = e.target.closest('a, button, [tabindex="0"]');
+            if (target) {
+                isKeyboard = true;
+                isHovering = true;
+                const rect = target.getBoundingClientRect();
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            if (isKeyboard) {
+                isHovering = false;
+            }
+        });
+
         // Add hover effect for links and buttons
         const hoverables = document.querySelectorAll('a, button, .glass');
         hoverables.forEach(el => {
             el.addEventListener('mouseenter', () => {
-                isHovering = true;
-                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
-                cursor.style.background = 'transparent';
+                if (!isKeyboard) {
+                    isHovering = true;
+                    cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                    cursor.style.background = 'transparent';
+                }
             });
             el.addEventListener('mouseleave', () => {
-                isHovering = false;
-                cursor.style.border = 'none';
-                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+                if (!isKeyboard) {
+                    isHovering = false;
+                    cursor.style.border = 'none';
+                    cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+                }
             });
         });
     </script>
