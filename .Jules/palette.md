@@ -1,0 +1,3 @@
+## 2025-05-14 - [Accessible Custom Cursor Sync]
+**Learning:** In applications using `cursor: none`, visual focus indicators are critical but can feel disconnected from the brand's custom cursor. Syncing the custom cursor to snap to the center of focused elements during keyboard navigation (via `focusin`) bridges the gap between mouse and keyboard modes, providing a cohesive and accessible "delightful" experience.
+**Action:** Always implement a `focusin` listener to position the custom cursor over interactive elements when `isKeyboard` mode is detected, and ensure high-contrast focus rings match the design system.
