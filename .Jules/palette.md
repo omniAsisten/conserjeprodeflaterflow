@@ -1,0 +1,3 @@
+## 2026-04-29 - Accessibility in Custom Cursor Interfaces
+**Learning:** In applications using a custom cursor (`cursor: none`), visual focus indicators (like `focus-visible:ring`) are essential because the visual pointer is hidden, providing no feedback for keyboard interaction. A 'Skip to content' link is also required to allow keyboard users to bypass decorative elements that might be enhanced by custom cursor logic.
+**Action:** When implementing or modifying custom cursors, always ensure global `:focus-visible` styles are defined and a skip-to-content link is present to maintain a bridge between mouse and keyboard interaction modes.
