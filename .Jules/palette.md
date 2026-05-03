@@ -1,0 +1,3 @@
+## 2026-05-03 - [Cursor & Keyboard Accessibility Sync]
+**Learning:** When implementing a `cursor: none` experience, global focus indicators are mandatory. To provide a truly cohesive experience, the custom cursor should also track keyboard focus (via `focusin`), creating a bridge between mouse and keyboard interaction modes. Explicitly handling Tailwind's border-radius utilities (like `rounded-lg`, `rounded-full`) in focus-visible CSS prevents jarring transitions.
+**Action:** Always sync custom cursor coordinates to `document.activeElement` on focus events and include CSS overrides for common border-radius classes in the global focus style block.
