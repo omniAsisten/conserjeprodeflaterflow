@@ -143,28 +143,31 @@
 
         // Custom Cursor Interaction (Trend #4: Flash-era nostalgia / Cursor interactions)
         const cursor = document.getElementById('cursor');
-        let mouseX = 0;
-        let mouseY = 0;
-        let cursorScale = 1;
-        let isMouseDown = false;
-        let isHovering = false;
+        let mouseX = 0, mouseY = 0, currentX = 0, currentY = 0;
+        let isMouseDown = false, isHovering = false, isKeyboard = false;
 
-        // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
 
         function updateCursor() {
-            let scale = cursorScale;
-            if (isMouseDown) scale *= 0.8;
-            if (isHovering) scale *= 2.5;
-
-            cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
+            let scale = isMouseDown ? 0.8 : (isHovering ? 2.5 : 1);
+            if (isKeyboard) scale *= 1.2;
+            currentX += (mouseX - currentX) * 0.15;
+            currentY += (mouseY - currentY) * 0.15;
+            cursor.style.transform = `translate(${currentX - 10}px, ${currentY - 10}px) scale(${scale})`;
             requestAnimationFrame(updateCursor);
         }
         updateCursor();
 
         document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
+            [mouseX, mouseY] = [e.clientX, e.clientY];
+            if (isKeyboard) {
+                isKeyboard = false;
+                if (!e.target.closest('a, button, .glass')) {
+                    isHovering = false;
+                    cursor.style.border = 'none';
+                    cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+                }
+            }
         });
 
         document.addEventListener('mousedown', () => {
@@ -177,7 +180,24 @@
             cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
-        // Add hover effect for links and buttons
+        document.addEventListener('focusin', (e) => {
+            const target = e.target.closest('a, button, [tabindex="0"]');
+            if (target) {
+                const rect = target.getBoundingClientRect();
+                [mouseX, mouseY, isKeyboard, isHovering] = [rect.left + rect.width / 2, rect.top + rect.height / 2, true, true];
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            if (isKeyboard) {
+                isKeyboard = isHovering = false;
+                cursor.style.border = 'none';
+                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+            }
+        });
+
         const hoverables = document.querySelectorAll('a, button, .glass');
         hoverables.forEach(el => {
             el.addEventListener('mouseenter', () => {
@@ -186,9 +206,11 @@
                 cursor.style.background = 'transparent';
             });
             el.addEventListener('mouseleave', () => {
-                isHovering = false;
-                cursor.style.border = 'none';
-                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+                if (!isKeyboard) {
+                    isHovering = false;
+                    cursor.style.border = 'none';
+                    cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+                }
             });
         });
     </script>
