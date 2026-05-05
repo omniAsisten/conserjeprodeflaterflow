@@ -50,9 +50,20 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        *:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px #0a0a0c, 0 0 0 4px #00f3ff;
+            border-radius: 4px;
+        }
+        .rounded-full:focus-visible {
+            border-radius: 9999px;
+        }
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
+    <a href="#content" class="fixed top-4 left-4 z-[100] sr-only focus:not-sr-only bg-neon-blue text-dark-bg px-4 py-2 rounded-lg font-bold shadow-glow">
+        Saltar al contenido
+    </a>
     <div id="cursor"></div>
     <div id="app" class="relative overflow-hidden">
         <!-- Background Glow -->
@@ -89,7 +100,7 @@
             </div>
         </header>
 
-        <main id="content" class="max-w-7xl mx-auto px-6 pb-24">
+        <main id="content" tabindex="-1" class="max-w-7xl mx-auto px-6 pb-24 outline-none">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <!-- Main Featured Card -->
                 <div class="md:col-span-2 md:row-span-2 glass p-8 rounded-[2rem] shadow-window flex flex-col justify-between group hover:border-neon-blue/30 transition-all duration-500">
