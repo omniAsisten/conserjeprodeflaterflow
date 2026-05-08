@@ -1,0 +1,3 @@
+## 2026-05-08 - [Keyboard-Synced Custom Cursor]
+**Learning:** In a UI using `cursor: none`, keyboard focus indicators are not just an accessibility requirement but a core UX bridge. Syncing the custom cursor to move towards focused elements during Tab navigation provides a continuous, high-fidelity experience that prevents keyboard interaction from feeling "second-class".
+**Action:** Use a global `focusin` listener and `getBoundingClientRect()` to calculate target coordinates for the custom cursor. Implement smooth easing (lerp) via `requestAnimationFrame` to glide the cursor to focused elements.
