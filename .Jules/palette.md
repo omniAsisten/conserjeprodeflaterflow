@@ -1,0 +1,3 @@
+## 2025-05-13 - Syncing Custom Cursor with Keyboard Focus
+**Learning:** When using a custom cursor (`cursor: none`), visual focus indicators alone can feel disconnected from the interaction model. Bridging the mouse and keyboard modes by snapping the custom cursor to focused elements creates a more cohesive and delightful experience for accessibility-conscious users.
+**Action:** Implement a global `focusin` listener that calculates the bounding box of the focused element and updates the custom cursor's target coordinates, while using an `isKeyboard` flag to provide distinct visual feedback (e.g., increased scale).
