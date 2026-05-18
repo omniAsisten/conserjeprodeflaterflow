@@ -1,0 +1,3 @@
+## 2025-05-15 - Bridging Custom Cursors and Keyboard Focus
+**Learning:** In applications using a custom cursor (`cursor: none`), keyboard navigation often feels disconnected because the visual cursor remains static while the focus ring moves. Synchronizing the custom cursor to "snap" to focused elements via a global `focusin` listener creates a cohesive interaction model that respects both mouse and keyboard users.
+**Action:** When implementing custom cursors, always add a `focusin` event listener to `document` that calculates the target element's center (`getBoundingClientRect`) and updates the cursor coordinates, ensuring visual continuity for accessibility.
