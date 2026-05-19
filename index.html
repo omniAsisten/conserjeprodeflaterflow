@@ -50,6 +50,21 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        :focus-visible {
+            outline: 2px solid #00f3ff;
+            outline-offset: 4px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+            border-radius: 4px;
+        }
+        button:focus-visible {
+            border-radius: 12px;
+        }
+        nav a:focus-visible {
+            border-radius: 9999px;
+        }
+        a, button, .cursor-pointer {
+            cursor: none !important;
+        }
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
@@ -148,6 +163,7 @@
         let cursorScale = 1;
         let isMouseDown = false;
         let isHovering = false;
+        let isKeyboard = false;
 
         // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
@@ -156,6 +172,7 @@
             let scale = cursorScale;
             if (isMouseDown) scale *= 0.8;
             if (isHovering) scale *= 2.5;
+            if (isKeyboard) scale *= 1.5;
 
             cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
             requestAnimationFrame(updateCursor);
@@ -165,31 +182,53 @@
         document.addEventListener('mousemove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
+
+            // Check for hover state during mouse movement
+            const hovered = e.target.closest('a, button, .glass, .cursor-pointer');
+            const wasHovering = isHovering;
+            isHovering = !!hovered;
+
+            if (isKeyboard) isKeyboard = false;
+
+            // Update cursor style only if state changed to avoid unnecessary DOM mutations
+            if (isHovering !== wasHovering) {
+                cursor.style.border = isHovering ? '1px solid rgba(0, 243, 255, 0.2)' : 'none';
+                cursor.style.background = isHovering ? 'transparent' : (isMouseDown ? 'rgba(188, 19, 254, 0.8)' : 'rgba(0, 243, 255, 0.5)');
+            }
+        });
+
+        document.addEventListener('focusin', (e) => {
+            const focused = e.target.closest('a, button, [tabindex="0"]');
+            if (focused && focused.matches(':focus-visible')) {
+                const rect = focused.getBoundingClientRect();
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
+                isKeyboard = true;
+                isHovering = true;
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            isHovering = false;
+            isKeyboard = false;
+            cursor.style.border = 'none';
+            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
         document.addEventListener('mousedown', () => {
             isMouseDown = true;
-            cursor.style.background = 'rgba(188, 19, 254, 0.8)';
+            if (!isHovering) {
+                cursor.style.background = 'rgba(188, 19, 254, 0.8)';
+            }
         });
 
         document.addEventListener('mouseup', () => {
             isMouseDown = false;
-            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-        });
-
-        // Add hover effect for links and buttons
-        const hoverables = document.querySelectorAll('a, button, .glass');
-        hoverables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                isHovering = true;
-                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
-                cursor.style.background = 'transparent';
-            });
-            el.addEventListener('mouseleave', () => {
-                isHovering = false;
-                cursor.style.border = 'none';
+            if (!isHovering) {
                 cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-            });
+            }
         });
     </script>
 </body>
