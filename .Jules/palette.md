@@ -1,0 +1,3 @@
+## 2025-05-15 - Focus-Aware Custom Cursors
+**Learning:** When using `cursor: none` to implement a custom cursor, it's critical to sync the cursor position with keyboard focus events (`focusin`). This provides a bridge between mouse and keyboard interaction modes, making the experience feel cohesive for all users. Additionally, hiding the system cursor must be done progressively (e.g., via a JS-applied CSS class) to avoid an unusable UI if JavaScript fails to load.
+**Action:** Always implement a `focusin` listener to snap custom cursors to focused elements and use a CSS class on the `body` to toggle `cursor: none` only when the custom cursor logic is successfully initialized.
