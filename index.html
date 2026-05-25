@@ -50,9 +50,18 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        :focus-visible {
+            outline: 2px solid #00f3ff;
+            outline-offset: 4px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+            border-radius: 4px;
+        }
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
+    <a href="#content" class="sr-only focus:not-sr-only fixed top-4 left-4 z-[100] bg-neon-blue text-dark-bg px-4 py-2 rounded-lg font-bold shadow-glow">
+        Saltar al contenido
+    </a>
     <div id="cursor"></div>
     <div id="app" class="relative overflow-hidden">
         <!-- Background Glow -->
@@ -64,7 +73,7 @@
             <nav class="fixed top-6 left-1/2 -translate-x-1/2 glass px-6 py-3 rounded-full flex items-center gap-8 z-50">
                 <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Inicio</a>
                 <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Proyectos</a>
-                <div class="w-8 h-8 bg-neon-blue rounded-full flex items-center justify-center shadow-glow">
+                <div role="img" aria-label="Logo de la marca" class="w-8 h-8 bg-neon-blue rounded-full flex items-center justify-center shadow-glow">
                     <i data-lucide="zap" class="w-4 h-4 text-dark-bg fill-current"></i>
                 </div>
                 <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Sobre mí</a>
@@ -89,7 +98,7 @@
             </div>
         </header>
 
-        <main id="content" class="max-w-7xl mx-auto px-6 pb-24">
+        <main id="content" tabindex="-1" class="max-w-7xl mx-auto px-6 pb-24 outline-none">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <!-- Main Featured Card -->
                 <div class="md:col-span-2 md:row-span-2 glass p-8 rounded-[2rem] shadow-window flex flex-col justify-between group hover:border-neon-blue/30 transition-all duration-500">
@@ -148,6 +157,7 @@
         let cursorScale = 1;
         let isMouseDown = false;
         let isHovering = false;
+        let isKeyboard = false;
 
         // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
@@ -156,6 +166,7 @@
             let scale = cursorScale;
             if (isMouseDown) scale *= 0.8;
             if (isHovering) scale *= 2.5;
+            if (isKeyboard) scale *= 1.5;
 
             cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
             requestAnimationFrame(updateCursor);
@@ -165,6 +176,25 @@
         document.addEventListener('mousemove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
+            isKeyboard = false;
+
+            // Re-evaluate hovering on mouse move
+            const target = e.target.closest('a, button, .glass');
+            if (!target && isHovering) {
+                isHovering = false;
+                cursor.style.border = 'none';
+                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+            }
+        });
+
+        document.addEventListener('focusin', (e) => {
+            const rect = e.target.getBoundingClientRect();
+            mouseX = rect.left + rect.width / 2;
+            mouseY = rect.top + rect.height / 2;
+            isKeyboard = true;
+            isHovering = false;
+            cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+            cursor.style.background = 'transparent';
         });
 
         document.addEventListener('mousedown', () => {
