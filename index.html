@@ -50,9 +50,20 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        :focus-visible {
+            outline: 2px solid #00f3ff;
+            outline-offset: 4px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+        }
+        :focus:not(:focus-visible) {
+            outline: none;
+        }
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
+    <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[100] bg-neon-blue text-dark-bg px-4 py-2 rounded-lg font-bold shadow-glow transition-all">
+        Saltar al contenido
+    </a>
     <div id="cursor"></div>
     <div id="app" class="relative overflow-hidden">
         <!-- Background Glow -->
@@ -89,7 +100,7 @@
             </div>
         </header>
 
-        <main id="content" class="max-w-7xl mx-auto px-6 pb-24">
+        <main id="content" tabindex="-1" class="max-w-7xl mx-auto px-6 pb-24 outline-none">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <!-- Main Featured Card -->
                 <div class="md:col-span-2 md:row-span-2 glass p-8 rounded-[2rem] shadow-window flex flex-col justify-between group hover:border-neon-blue/30 transition-all duration-500">
@@ -101,9 +112,9 @@
                         <p class="text-white/50 leading-relaxed">Creamos interfaces que no solo se ven bien, sino que se sienten naturales y fluidas.</p>
                     </div>
                     <div class="mt-8">
-                        <span class="text-sm font-semibold text-neon-blue flex items-center gap-2 cursor-pointer group-hover:gap-3 transition-all">
+                        <a href="#" class="text-sm font-semibold text-neon-blue flex items-center gap-2 cursor-pointer group-hover:gap-3 transition-all rounded-sm">
                             Explorar soluciones <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </span>
+                        </a>
                     </div>
                 </div>
 
@@ -148,6 +159,7 @@
         let cursorScale = 1;
         let isMouseDown = false;
         let isHovering = false;
+        let isKeyboard = false;
 
         // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
         document.body.style.cursor = 'none';
@@ -156,6 +168,7 @@
             let scale = cursorScale;
             if (isMouseDown) scale *= 0.8;
             if (isHovering) scale *= 2.5;
+            if (isKeyboard) scale *= 1.5;
 
             cursor.style.transform = `translate(${mouseX - 10}px, ${mouseY - 10}px) scale(${scale})`;
             requestAnimationFrame(updateCursor);
@@ -165,6 +178,16 @@
         document.addEventListener('mousemove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
+            isKeyboard = false;
+        });
+
+        document.addEventListener('focusin', (e) => {
+            if (e.target.matches('a, button, [tabindex]')) {
+                isKeyboard = true;
+                const rect = e.target.getBoundingClientRect();
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
+            }
         });
 
         document.addEventListener('mousedown', () => {
