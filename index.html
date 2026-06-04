@@ -33,6 +33,14 @@
             background-color: #0a0a0c;
             color: #ffffff;
         }
+        :focus-visible {
+            outline: 2px solid #00f3ff;
+            outline-offset: 4px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+        }
+        :focus:not(:focus-visible) {
+            outline: none;
+        }
         #cursor {
             width: 20px;
             height: 20px;
@@ -148,9 +156,13 @@
         let cursorScale = 1;
         let isMouseDown = false;
         let isHovering = false;
+        let isKeyboard = false;
 
         // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
-        document.body.style.cursor = 'none';
+        document.body.classList.add('custom-cursor-active');
+        const style = document.createElement('style');
+        style.innerHTML = '.custom-cursor-active, .custom-cursor-active * { cursor: none !important; }';
+        document.head.appendChild(style);
 
         function updateCursor() {
             let scale = cursorScale;
@@ -165,6 +177,19 @@
         document.addEventListener('mousemove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
+            isKeyboard = false;
+
+            // Re-evaluate hovering on mouse move to handle transitions from keyboard
+            const target = e.target.closest('a, button, .glass, [tabindex="0"]');
+            if (target) {
+                isHovering = true;
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            } else {
+                isHovering = false;
+                cursor.style.border = 'none';
+                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+            }
         });
 
         document.addEventListener('mousedown', () => {
@@ -177,19 +202,30 @@
             cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
-        // Add hover effect for links and buttons
-        const hoverables = document.querySelectorAll('a, button, .glass');
-        hoverables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
+        // Sync cursor with keyboard focus
+        document.addEventListener('focusin', (e) => {
+            const target = e.target.closest('a, button, .glass, [tabindex="0"]');
+            if (target) {
+                isKeyboard = true;
                 isHovering = true;
+                const rect = target.getBoundingClientRect();
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
                 cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
                 cursor.style.background = 'transparent';
-            });
-            el.addEventListener('mouseleave', () => {
+            } else {
                 isHovering = false;
                 cursor.style.border = 'none';
                 cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-            });
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            if (isKeyboard) {
+                isHovering = false;
+                cursor.style.border = 'none';
+                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+            }
         });
     </script>
 </body>
