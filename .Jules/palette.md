@@ -1,0 +1,3 @@
+## 2026-06-05 - Custom Cursor and Keyboard Focus Synchronization
+**Learning:** In interfaces that use a custom cursor (cursor: none), keyboard users often lose the sense of "presence" that the cursor provides. Synchronizing the custom cursor position to the center of the currently focused element creates a bridge between mouse and keyboard interaction modes, making the experience feel unified and intentional.
+**Action:** When implementing custom cursors, always add a 'focusin' listener to snap the cursor to interactive elements and a 'mousemove' listener to seamlessly return control to the mouse.
