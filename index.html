@@ -50,6 +50,13 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        :focus-visible {
+            outline: 2px solid #00f3ff;
+            outline-offset: 4px;
+        }
+        .custom-cursor-active, .custom-cursor-active * {
+            cursor: none !important;
+        }
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
@@ -150,7 +157,7 @@
         let isHovering = false;
 
         // Apply cursor: none only after JS is active to avoid unusable UI if JS fails
-        document.body.style.cursor = 'none';
+        document.body.classList.add('custom-cursor-active');
 
         function updateCursor() {
             let scale = cursorScale;
@@ -165,6 +172,46 @@
         document.addEventListener('mousemove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
+
+            // Re-evaluate hovering state when moving mouse
+            const interactive = e.target.closest('a, button, [role="button"], [tabindex="0"], .glass');
+            if (interactive) {
+                if (!isHovering) {
+                    isHovering = true;
+                    cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                    cursor.style.background = 'transparent';
+                }
+            } else {
+                if (isHovering) {
+                    isHovering = false;
+                    cursor.style.border = 'none';
+                    cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+                }
+            }
+        });
+
+        document.addEventListener('focusin', (e) => {
+            const interactive = e.target.closest('a, button, [role="button"], [tabindex="0"], .glass');
+
+            if (interactive) {
+                const rect = interactive.getBoundingClientRect();
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
+
+                isHovering = true;
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            } else {
+                isHovering = false;
+                cursor.style.border = 'none';
+                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+            }
+        });
+
+        window.addEventListener('focusout', () => {
+            isHovering = false;
+            cursor.style.border = 'none';
+            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
         document.addEventListener('mousedown', () => {
@@ -177,20 +224,6 @@
             cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
 
-        // Add hover effect for links and buttons
-        const hoverables = document.querySelectorAll('a, button, .glass');
-        hoverables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                isHovering = true;
-                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
-                cursor.style.background = 'transparent';
-            });
-            el.addEventListener('mouseleave', () => {
-                isHovering = false;
-                cursor.style.border = 'none';
-                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-            });
-        });
     </script>
 </body>
 </html>
