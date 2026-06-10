@@ -1,0 +1,3 @@
+## 2025-05-14 - Keyboard Navigation Experience & Custom Cursors
+**Learning:** Custom cursors often create an accessibility gap by remaining static during keyboard navigation. Bridging this with "cursor snapping" (moving the cursor to the center of focused elements) provides critical feedback. Additionally, naive event delegation for hover states on complex interactive elements (buttons with icons/spans) causes flickers; using `.closest()` and state flags like `isKeyboard` ensures smooth transitions between interaction modes.
+**Action:** Always sync custom cursor positions to `focusin` events for interactive elements and use unified hover handlers with `.closest()` to prevent flicker regressions in complex component trees.
