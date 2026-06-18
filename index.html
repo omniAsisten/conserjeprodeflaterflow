@@ -62,13 +62,13 @@
         <!-- Hero Section -->
         <header class="relative pt-20 pb-16 px-6 text-center">
             <nav class="fixed top-6 left-1/2 -translate-x-1/2 glass px-6 py-3 rounded-full flex items-center gap-8 z-50">
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Inicio</a>
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Proyectos</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:outline-none rounded-full px-2">Inicio</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:outline-none rounded-full px-2">Proyectos</a>
                 <div class="w-8 h-8 bg-neon-blue rounded-full flex items-center justify-center shadow-glow">
                     <i data-lucide="zap" class="w-4 h-4 text-dark-bg fill-current"></i>
                 </div>
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Sobre mí</a>
-                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors">Contacto</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:outline-none rounded-full px-2">Sobre mí</a>
+                <a href="#" class="text-sm font-medium hover:text-neon-blue transition-colors focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:outline-none rounded-full px-2">Contacto</a>
             </nav>
 
             <h1 class="text-6xl md:text-8xl font-bold mb-6 tracking-tight">
@@ -78,11 +78,11 @@
                 Interfaces inmersivas, experiencias dinámicas y diseño de vanguardia siguiendo las últimas tendencias de 2025.
             </p>
             <div class="flex flex-col md:flex-row items-center justify-center gap-4">
-                <button class="px-8 py-4 bg-neon-blue text-dark-bg font-bold rounded-xl shadow-glow hover:scale-105 transition-all active:scale-95 flex items-center gap-2">
+                <button class="px-8 py-4 bg-neon-blue text-dark-bg font-bold rounded-xl shadow-glow hover:scale-105 transition-all active:scale-95 flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:outline-none">
                     Comenzar ahora
                     <i data-lucide="arrow-right" class="w-5 h-5"></i>
                 </button>
-                <button class="px-8 py-4 glass text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center gap-2 border border-white/10">
+                <button class="px-8 py-4 glass text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center gap-2 border border-white/10 focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:outline-none">
                     Ver demo
                     <i data-lucide="play" class="w-5 h-5"></i>
                 </button>
@@ -165,6 +165,11 @@
         document.addEventListener('mousemove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
+            // Reset cursor appearance when moving mouse
+            if (!isMouseDown) {
+                cursor.style.background = isHovering ? 'transparent' : 'rgba(0, 243, 255, 0.5)';
+                cursor.style.border = isHovering ? '1px solid rgba(0, 243, 255, 0.2)' : 'none';
+            }
         });
 
         document.addEventListener('mousedown', () => {
@@ -174,22 +179,43 @@
 
         document.addEventListener('mouseup', () => {
             isMouseDown = false;
-            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+            cursor.style.background = isHovering ? 'transparent' : 'rgba(0, 243, 255, 0.5)';
         });
 
-        // Add hover effect for links and buttons
-        const hoverables = document.querySelectorAll('a, button, .glass');
-        hoverables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
+        // Focus snapping for keyboard navigation
+        document.addEventListener('focusin', (e) => {
+            const target = e.target.closest('a, button, [tabindex="0"]');
+            if (target) {
+                const rect = target.getBoundingClientRect();
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
                 isHovering = true;
                 cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
                 cursor.style.background = 'transparent';
-            });
-            el.addEventListener('mouseleave', () => {
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            isHovering = false;
+        });
+
+        // Hover effect using event delegation for better performance and consistency
+        document.addEventListener('mouseover', (e) => {
+            if (e.target.closest('a, button, .glass')) {
+                isHovering = true;
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            }
+        });
+
+        document.addEventListener('mouseout', (e) => {
+            if (e.target.closest('a, button, .glass')) {
                 isHovering = false;
-                cursor.style.border = 'none';
-                cursor.style.background = 'rgba(0, 243, 255, 0.5)';
-            });
+                if (!isMouseDown) {
+                    cursor.style.border = 'none';
+                    cursor.style.background = 'rgba(0, 243, 255, 0.5)';
+                }
+            }
         });
     </script>
 </body>
