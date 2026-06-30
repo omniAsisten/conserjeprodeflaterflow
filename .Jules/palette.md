@@ -1,0 +1,3 @@
+## 2026-06-30 - Accessible Custom Cursor Snapping
+**Learning:** When using a custom cursor that hides the system pointer, it is critical to bridge the gap between mouse and keyboard interaction modes. Snapping the custom cursor to the center of elements during `focusin` events ensures that keyboard users still benefit from the "delightful" visual feedback and helps maintain orientation.
+**Action:** Implement `focusin` and `focusout` listeners alongside `mouseover`/`mouseout` via event delegation at the `document` level to sync the custom cursor's position and visual state with the active keyboard focus.
