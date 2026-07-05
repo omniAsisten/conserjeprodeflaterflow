@@ -50,9 +50,14 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        :focus-visible {
+            outline: 2px solid #00f3ff;
+            outline-offset: 2px;
+        }
     </style>
 </head>
 <body class="bg-dark-bg min-h-screen">
+    <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[100] bg-neon-blue text-dark-bg px-4 py-2 rounded-lg font-bold shadow-glow">Saltar al contenido</a>
     <div id="cursor"></div>
     <div id="app" class="relative overflow-hidden">
         <!-- Background Glow -->
@@ -89,7 +94,7 @@
             </div>
         </header>
 
-        <main id="content" class="max-w-7xl mx-auto px-6 pb-24">
+        <main id="content" class="max-w-7xl mx-auto px-6 pb-24 outline-none" tabindex="-1">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <!-- Main Featured Card -->
                 <div class="md:col-span-2 md:row-span-2 glass p-8 rounded-[2rem] shadow-window flex flex-col justify-between group hover:border-neon-blue/30 transition-all duration-500">
@@ -101,9 +106,9 @@
                         <p class="text-white/50 leading-relaxed">Creamos interfaces que no solo se ven bien, sino que se sienten naturales y fluidas.</p>
                     </div>
                     <div class="mt-8">
-                        <span class="text-sm font-semibold text-neon-blue flex items-center gap-2 cursor-pointer group-hover:gap-3 transition-all">
+                        <a href="#" class="text-sm font-semibold text-neon-blue flex items-center gap-2 cursor-pointer group-hover:gap-3 transition-all focus:ring-2 focus:ring-neon-blue rounded-lg px-2 py-1 -ml-2 outline-none">
                             Explorar soluciones <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </span>
+                        </a>
                     </div>
                 </div>
 
@@ -190,6 +195,24 @@
                 cursor.style.border = 'none';
                 cursor.style.background = 'rgba(0, 243, 255, 0.5)';
             });
+        });
+
+        // Snap cursor to focused element for keyboard navigation
+        document.addEventListener('focusin', (e) => {
+            const rect = e.target.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                mouseX = rect.left + rect.width / 2;
+                mouseY = rect.top + rect.height / 2;
+                isHovering = true;
+                cursor.style.border = '1px solid rgba(0, 243, 255, 0.2)';
+                cursor.style.background = 'transparent';
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            isHovering = false;
+            cursor.style.border = 'none';
+            cursor.style.background = 'rgba(0, 243, 255, 0.5)';
         });
     </script>
 </body>
