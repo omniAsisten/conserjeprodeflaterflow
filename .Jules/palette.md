@@ -1,0 +1,3 @@
+## 2026-07-08 - Magnetic Custom Cursor for Accessibility
+**Learning:** Using `cursor: none` to implement a custom cursor removes the hardware pointer, which can make keyboard-only navigation feel disconnected as there is no visual indicator of the "active" interaction point. Snapping the custom cursor to the center of focused elements via `focusin` restores this connection.
+**Action:** When implementing custom cursors with `cursor: none`, always use event delegation on `focusin` to snap the cursor position to interactive elements, ensuring keyboard users receive the same high-quality visual feedback as mouse users.
